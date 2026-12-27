@@ -1,7 +1,5 @@
 const $ = id => document.getElementById(id)
 const icons = {
- rewind:'<path d="M3 4v6h6M3.4 10a9 9 0 1 1 .5 6"/>',
- forward:'<path d="M21 4v6h-6M20.6 10a9 9 0 1 0-.5 6"/>',
  link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
  home:'<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
  plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/>',
@@ -202,27 +200,7 @@ function releasePlayer(){
  player.load()
 }
 function localPlayer(id){
- return `<${mediaTag} id="${id}" controls playsinline preload="metadata" class="media" aria-keyshortcuts="ArrowLeft ArrowRight Space" src="${movieURL}"></${mediaTag}>
- <div class="seekBar" role="group" aria-label="播放跳转">
-  ${button('skip:-5','后退 5 秒','light','rewind')}
-  ${button('skip:5','快进 5 秒','light','forward')}
- </div>
- <div class="playerKeys">
-  <span><kbd>←</kbd>后退 5 秒</span>
-  <span><kbd>→</kbd>快进 5 秒</span>
-  <span><kbd>空格</kbd>播放 / 暂停</span>
- </div>`
-}
-function skipSeconds(delta){
- const player=$('feature')||$('video')
- if(!player)return
- if(player.error||!player.readyState||Number.isNaN(player.duration)){
-  notify(player.error?'文件无法播放，请更换文件':'文件正在载入，请稍后再试')
-  return
- }
- // A manual seek leaves the timed excerpt. Only the exercise player has a clip limit.
- if(player.id==='video')player.ontimeupdate=null
- player.currentTime=Math.max(0,Math.min(player.duration,player.currentTime+delta))
+ return `<${mediaTag} id="${id}" controls playsinline preload="metadata" class="media" src="${movieURL}"></${mediaTag}>`
 }
 function playerShortcut(e){
  const space=e.code==='Space'||e.key===' '
@@ -230,16 +208,16 @@ function playerShortcut(e){
  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||$('modal').open)return
  const player=$('feature')||$('video')
  const target=e.target
- if(!player||target.isContentEditable||target.closest('input,textarea,select,[role="textbox"],audio.rec'))return
- // Leave Space available to activate unrelated controls, e.g. check-in and recording.
- if(space&&target.closest('button,a')&&!target.closest('.seekBar,[data-do="scene"]'))return
- e.preventDefault()
- // Intercept before the browser's native timeline can also seek by percentage.
- e.stopPropagation()
+ if(!player)return
+ // Browsers can still seek natively when the player itself has focus.
  if(!space){
-  skipSeconds(e.key==='ArrowLeft'?-5:5)
+  if(target===player){e.preventDefault();e.stopPropagation()}
   return
  }
+ if(target.isContentEditable||target.closest('input,textarea,select,[role="textbox"],audio.rec'))return
+ if(target.closest('button,a')&&!target.closest('[data-do="scene"]'))return
+ e.preventDefault()
+ e.stopPropagation()
  if(e.repeat)return
  if(!player.paused){player.pause();return}
  player.play().catch(err=>{
@@ -489,7 +467,6 @@ function handle(action,el){
  case 'word':speak(words[i][0]);break
  case 'say':speak(arg);break
  case 'scene':playScene(session.ids[session.cursor]);break
- case 'skip':skipSeconds(i);break
  case 'sentence':Number(k)===3&&$('video')?playScene(i):speak(words[i][Number(k)]);break
  case 'detail':popup('词条详情','<div class="between"><div class="phrase">'+btn('word:'+i,escapeText(words[i][0]),'','say')+'</div>'+bookmark(i)+'</div>'+explanation(i));break
  case 'save':{
