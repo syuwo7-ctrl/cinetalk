@@ -1,0 +1,65 @@
+.mast{display:flex;align-items:center;gap:9px}
+.mast .brand{flex:none;white-space:nowrap}
+.signet{display:flex;align-items:center;gap:6px;white-space:nowrap;min-height:34px;color:#595476;font:italic 17px/1.2 "Baskerville","Georgia",serif;letter-spacing:-.35px}
+.signet:before{content:"";height:16px;width:1px;background:#dcdbe9;display:block;margin:0 4px}
+.signet:hover{color:#5641ce}
+.signet:focus-visible,.sourceMark:focus-visible{border-radius:5px}
+.sourceMark{font-size:13px;display:inline-flex;align-items:center;gap:6px;color:#6e6987}
+footer.wrap{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;align-items:center;border-top:1px solid #e2e3ee;padding:24px 0 34px}
+footer.wrap div{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+footer.wrap .link{font-size:13px}
+main{padding-bottom:34px}
+#pane .rights{font-size:14px;line-height:1.8;color:#565a71}
+.rights h3{margin-bottom:4px;font-size:15px;color:#292a43}
+.rights p+p{margin-top:12px}
+.rsection{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.creditnote{padding:20px 22px;border-radius:15px;background:linear-gradient(115deg,#f1efff,#f7f6fc);margin-bottom:20px;font-size:15px;line-height:1.7;color:#3f3c60}
+.creditnote p:first-child{font-weight:650;font-size:17px;color:#2d2943;margin-bottom:5px}
+.creditnote em{display:block;text-align:right;margin-top:10px;color:#5c4bb8;font:italic 21px Georgia,serif}
+#pane .miniCopy{font-size:13px;display:flex;justify-content:center;gap:6px;margin:16px auto 0;color:#68617e}
+#pane .miniCopy:hover{color:#5641ce}
+@media(min-width:761px) and (max-width:1090px){nav{gap:16px}nav button{font-size:14px}.top{gap:12px}.tools{gap:10px}}
+@media(min-width:761px) and (max-width:880px){nav button svg{display:none}}
+@media(max-width:760px){.signet{font-size:16px}.mast{gap:5px}.signet:before{margin:0 2px}.mast .brand{gap:7px}.tools{gap:8px}.tools button{gap:4px}footer.wrap{flex-direction:column;align-items:center;gap:14px;padding:21px 0 26px}#pane{padding:21px}.creditnote{padding:16px 17px}}
+@media(max-width:380px){.mast .brand span{display:none}.tools{gap:6px}.hero .btn{gap:4px}.hero .actions{gap:6px}.hero .btn svg{width:16px}.hero{padding:18px}.task .copy{min-width:0}.task .link{flex:none}.tools i{display:none}}
+
+#siteLink{display:block;width:100%;margin:16px 0}
+.homeExtras{display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:10px 4px 0}
+.homeExtras+.layout{margin-top:10px}
+.homeExtras button{min-height:40px;gap:6px;color:#5746c9}
+.homeExtras button:hover,.link:hover{color:#35269a}
+.homeExtras .row{gap:17px}
+.freeText{font-size:14px;color:#54596f}
+
+#pane .rights,.creditnote{font-size:16px}
+@media(max-width:760px){
+ .homeExtras{padding:5px 2px 0;gap:0 6px}
+ .homeExtras+.layout{margin-top:5px}
+ .homeExtras svg{width:16px}
+ .homeExtras button{min-height:44px;gap:5px}
+ #modal{max-height:92dvh}
+}
+@media(max-width:360px){.freeText{font-size:13px}}
+.bilingual{margin:18px 0;padding-top:16px}
+.bilingual:last-child{margin-bottom:0}
+.bilingual .english{margin:8px 0 6px;line-height:1.75}
+.meaning{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:stretch;width:100%;text-align:left;gap:0;min-height:36px;border-radius:9px;line-height:1.6;overflow-wrap:anywhere}
+.meaningHint,.meaningText{grid-area:1/1}
+.meaningHint{display:flex;align-items:center;gap:7px;color:#6557b6;font-size:14px;font-weight:500}
+.hanzi{display:inline-grid;place-items:center;border-radius:5px;background:#efedff;color:#5846c0;width:23px;height:23px;font-size:14px}
+.meaningText{display:none;background:#f3f2ff;color:#423881;border-radius:9px;padding:8px 12px;font-size:16px;font-weight:450}
+.hoverHint{display:none}
+.meaning[aria-pressed=true] .meaningText,.bilingual:has(.token:focus-visible) .meaningText{display:block;visibility:visible}
+.meaning[aria-pressed=true] .meaningHint,.bilingual:has(.token:focus-visible) .meaningHint{visibility:hidden}
+.bilingual .meaning[aria-pressed=true] .meaningText{box-shadow:inset 3px 0 #8f80ed}
+@media(hover:hover) and (pointer:fine){
+ .hoverHint{display:inline}.touchHint{display:none}
+ .meaningText{display:block;visibility:hidden}
+ .bilingual:hover .meaningText,.bilingual:has(.meaning:focus-visible) .meaningText{visibility:visible}
+ .bilingual:hover .meaningHint,.bilingual:has(.meaning:focus-visible) .meaningHint{visibility:hidden}
+}
+@media(max-width:450px){
+ .bilingual{margin:14px 0;padding-top:13px}
+ .bilingual .english{line-height:1.6}
+ .meaning{min-height:41px}
+}
