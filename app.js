@@ -202,10 +202,15 @@ function releasePlayer(){
  player.load()
 }
 function localPlayer(id){
- return `<${mediaTag} id="${id}" controls playsinline preload="metadata" class="media" src="${movieURL}"></${mediaTag}>
+ return `<${mediaTag} id="${id}" controls playsinline preload="metadata" class="media" aria-keyshortcuts="ArrowLeft ArrowRight Space" src="${movieURL}"></${mediaTag}>
  <div class="seekBar" role="group" aria-label="播放跳转">
   ${button('skip:-5','后退 5 秒','light','rewind')}
   ${button('skip:5','快进 5 秒','light','forward')}
+ </div>
+ <div class="playerKeys">
+  <span><kbd>←</kbd>后退 5 秒</span>
+  <span><kbd>→</kbd>快进 5 秒</span>
+  <span><kbd>空格</kbd>播放 / 暂停</span>
  </div>`
 }
 function skipSeconds(delta){
@@ -219,6 +224,29 @@ function skipSeconds(delta){
  if(player.id==='video')player.ontimeupdate=null
  player.currentTime=Math.max(0,Math.min(player.duration,player.currentTime+delta))
 }
+function playerShortcut(e){
+ const space=e.code==='Space'||e.key===' '
+ if(!space&&e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+ if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||$('modal').open)return
+ const player=$('feature')||$('video')
+ const target=e.target
+ if(!player||target.isContentEditable||target.closest('input,textarea,select,[role="textbox"],audio.rec'))return
+ // Leave Space available to activate unrelated controls, e.g. check-in and recording.
+ if(space&&target.closest('button,a')&&!target.closest('.seekBar,[data-do="scene"]'))return
+ e.preventDefault()
+ // Intercept before the browser's native timeline can also seek by percentage.
+ e.stopPropagation()
+ if(!space){
+  skipSeconds(e.key==='ArrowLeft'?-5:5)
+  return
+ }
+ if(e.repeat)return
+ if(!player.paused){player.pause();return}
+ player.play().catch(err=>{
+  if(err.name!=='AbortError'&&player.isConnected)notify('无法播放，请检查文件或更换格式')
+ })
+}
+document.addEventListener('keydown',playerShortcut,true)
 function playScene(i){
  silence()
  if(!movieURL){speak(words[i][3]);return}
