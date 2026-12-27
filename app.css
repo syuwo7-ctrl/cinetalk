@@ -29,3 +29,12 @@ dialog{color:inherit;border:none;border-radius:20px;padding:0;width:min(540px,92
 .hero .sub span{display:inline-block}
 .hero .sub span:only-child{max-width:100%}
 @media(max-width:540px){.hero .sub{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}.hero .sub span{margin-left:0}}
+
+/* Shared controls for imported video and audio. */
+audio.media{height:54px;background:transparent;border-radius:27px}
+.seekBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:336px;margin:-5px auto 18px}
+.seekBar .btn{min-height:44px;padding:10px 6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.seekBar .btn:hover{color:#4b39c8}
+.seekBar .btn:active{background:#dcd6ff;color:#4130b4}
+.seekBar svg{flex-shrink:0}
+@media(max-width:380px){.seekBar{gap:8px}.seekBar .btn{gap:5px;font-size:14px}}

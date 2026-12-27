@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id)
 const icons = {
+ rewind:'<path d="M3 4v6h6M3.4 10a9 9 0 1 1 .5 6"/>',
+ forward:'<path d="M21 4v6h-6M20.6 10a9 9 0 1 0-.5 6"/>',
  link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
  home:'<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
  plan:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/>',
@@ -190,6 +192,33 @@ async function record(){
  }catch{endRecording();notify('录音需要麦克风权限，你也可以直接跟读')}
 }
 function stop(){silence();endRecording()}
+let mediaTag='video'
+function releasePlayer(){
+ const player=$('feature')||$('video')
+ if(!player)return
+ player.onloadedmetadata=player.ontimeupdate=player.onseeked=player.onended=player.onerror=player.onplay=null
+ player.pause()
+ player.removeAttribute('src')
+ player.load()
+}
+function localPlayer(id){
+ return `<${mediaTag} id="${id}" controls playsinline preload="metadata" class="media" src="${movieURL}"></${mediaTag}>
+ <div class="seekBar" role="group" aria-label="播放跳转">
+  ${button('skip:-5','后退 5 秒','light','rewind')}
+  ${button('skip:5','快进 5 秒','light','forward')}
+ </div>`
+}
+function skipSeconds(delta){
+ const player=$('feature')||$('video')
+ if(!player)return
+ if(player.error||!player.readyState||Number.isNaN(player.duration)){
+  notify(player.error?'文件无法播放，请更换文件':'文件正在载入，请稍后再试')
+  return
+ }
+ // A manual seek leaves the timed excerpt. Only the exercise player has a clip limit.
+ if(player.id==='video')player.ontimeupdate=null
+ player.currentTime=Math.max(0,Math.min(player.duration,player.currentTime+delta))
+}
 function playScene(i){
  silence()
  if(!movieURL){speak(words[i][3]);return}
@@ -197,9 +226,14 @@ function playScene(i){
  if(!video){speak(words[i][3]);return}
  audioClip=video
  const start=Math.max(0,words[i][9]+state.offset-.12)
- video.ontimeupdate=()=>{if(video.currentTime>=words[i][10]+state.offset+.15)video.pause()}
  function startClip(){
  if(start>=video.duration){notify('片源长度不足，请重新选择影片');return}
+ video.ontimeupdate=()=>{
+  if(video.currentTime>=words[i][10]+state.offset+.15){
+   video.ontimeupdate=null
+   video.pause()
+  }
+ }
  video.currentTime=start;video.playbackRate=state.rate
  video.play().catch(()=>notify('播放失败，请检查文件编码或使用浏览器朗读'))
  }
@@ -259,7 +293,7 @@ function training(){
  return `<div class="practice"><div class="between pagehead">${btn('exit','退出练习','link')}<h2>${modeTitle}</h2><span class="muted">${cursor+1} / ${ids.length}</span></div>
  <div class="progress"><i style="width:${(cursor+1)/ids.length*100}%"></i></div>
  <div class="box study"><div class="between"><small>${daily?'词汇第 '+vocabularyDay()+' 组 · ':''}${title}</small>${bookmark(i)}</div>
- ${hasAudio&&movieURL?`<video playsinline id="video" preload="metadata" class="media" src="${movieURL}"></video>`:''}
+ ${hasAudio&&movieURL?localPlayer('video'):''}
  <div class="question" ${!shown&&['flash','recall'].includes(mode)?'data-do="reveal" style="cursor:pointer"':''}>
  <div class="muted">${tips}</div>
  ${mode==='listen'?front:['shadow','gap'].includes(mode)?'<p id="front" class="quizline">'+front+'</p>':'<h2>'+front+'</h2>'}
@@ -324,15 +358,20 @@ function history(){
  <div class="detail">${state.dates.length?[...state.dates].reverse().map(d=>'<div class="between field">'+d+'<span class="done">'+(Object.values(state.filmLog).includes(d)?'整片听说':'过往练习')+'</span></div>').join(''):'<p class="empty">完成第一天训练，点亮第一条记录。</p>'}</div>${button('home','今日学习','wide')}`)
 }
 function film(){
- const d=state.day, resume=state.resume[d]
+ const d=state.day, resume=!movieURL||state.resume[d]?.file===movieKey?state.resume[d]:null
  return `<div class="practice"><div class="between pagehead">${btn('home','返回首页','link')}<h2>第 ${d} 天 · 无字幕听说</h2>${btn('guide','指南','link')}</div>
  <div class="box study"><h1>${title}</h1><p class="info">${stages[stage(d)][1]}</p>
- ${movieURL?`<video id="feature" controls playsinline preload="metadata" class="media" src="${movieURL}"></video>`:`<div class="filmcover">${button('movie','选择本地电影或音频','','film')}</div>`}
+ ${movieURL?localPlayer('feature'):`<div class="filmcover">${button('movie','选择本地电影或音频','','film')}</div>`}
  <p class="muted">${movieURL?'文件仅在本机播放，可暂停后继续。':'也可以在自己的播放器中关闭字幕，听完整部电影后回来打卡。'}</p>
  ${resume?'<p class="info">上次听到 '+new Date(resume.seconds*1000).toISOString().slice(11,19)+'，载入相同文件可续播。</p>':''}
  <br><div class="actions">${movieURL?button('movie','更换文件','white'):''}${full(d)?button('history','已完成 · 查看记录','light','tick'):button('confirmFilm','听完打卡','','tick')}</div></div></div>`
 }
 function setupFilm(){
+ const clip=$('video')
+ if(clip){
+  clip.onplay=()=>{window.speechSynthesis?.cancel();audioClip=clip}
+  clip.onerror=()=>notify('影片无法解码，请换用 MP4 或浏览器朗读')
+ }
  const v=$('feature')
  if(!v)return
  const day=state.day,last=state.resume[day],file=movieKey
@@ -341,22 +380,27 @@ function setupFilm(){
   if(last?.file===file&&last.seconds<v.duration)v.currentTime=last.seconds
   v.playbackRate=state.rate
  }
+ function saveTime(){
+  if(!v.isConnected||v.ended)return
+  const seconds=Math.floor(v.currentTime)
+  if(seconds>0)state.resume[day]={file,seconds}
+  else delete state.resume[day]
+  persist()
+ }
+ v.onseeked=saveTime
  v.ontimeupdate=()=>{
-  if(v.currentTime>0&&Math.abs((state.resume[day]?.seconds||0)-v.currentTime)>4){
-   state.resume[day]={file,seconds:Math.floor(v.currentTime)}
-   persist()
-  }
+  if(!v.seeking&&Math.abs((state.resume[day]?.seconds||0)-v.currentTime)>4)saveTime()
  }
  v.onended=()=>{delete state.resume[day];persist();if(!full(day))handle('confirmFilm')}
  v.onerror=()=>notify('这个文件无法播放，请尝试 MP4 或使用自己的播放器')
 }
 let movieKey=''
 function render(){
+ releasePlayer()
  if(!session&&page==='home')state.day=lessonDay()
  header()
  $('app').innerHTML=session?training():({home,book,plan,practice,film})[page]()
  setupFilm()
- if($('video'))$('video').onerror=()=>notify('影片无法解码，请换用 MP4 或浏览器朗读')
  window.scrollTo(0,0)
 }
 function go(name){
@@ -384,7 +428,7 @@ function handle(action,el){
  case 'close':$('modal').close();break
  case 'settings':settings();break
  case 'movie':$('movie').click();break
- case 'removeMovie':stop();URL.revokeObjectURL(movieURL);movieURL='';$('modal').close();render();break
+ case 'removeMovie':stop();releasePlayer();URL.revokeObjectURL(movieURL);movieURL='';$('modal').close();render();break
  case 'today':go('home');break
  case 'day':{
  const date=state.filmLog[i]
@@ -417,6 +461,7 @@ function handle(action,el){
  case 'word':speak(words[i][0]);break
  case 'say':speak(arg);break
  case 'scene':playScene(session.ids[session.cursor]);break
+ case 'skip':skipSeconds(i);break
  case 'sentence':Number(k)===3&&$('video')?playScene(i):speak(words[i][Number(k)]);break
  case 'detail':popup('词条详情','<div class="between"><div class="phrase">'+btn('word:'+i,escapeText(words[i][0]),'','say')+'</div>'+bookmark(i)+'</div>'+explanation(i));break
  case 'save':{
@@ -443,7 +488,8 @@ document.addEventListener('change',e=>{
  const {id,value}=e.target
  if(id==='movie'){
  const f=e.target.files[0];if(!f)return
- stop();if(movieURL)URL.revokeObjectURL(movieURL)
+ stop();releasePlayer();if(movieURL)URL.revokeObjectURL(movieURL)
+ mediaTag=f.type.startsWith('audio/')||(!f.type&&/\.(mp3|m4a|wav|aac|flac|ogg|oga|opus|aiff?)$/i.test(f.name))?'audio':'video'
  movieKey=f.name+'-'+f.size;movieURL=URL.createObjectURL(f);e.target.value='';$('modal').close();render();notify('影片已载入');return
  }
  if(id==='filter')filter=value
